@@ -1,0 +1,909 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>@CoolFirstGamingBot — Каталог команд</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.0/dist/confetti.browser.min.js"></script>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  :root {
+    --glass-bg: rgba(255, 255, 255, 0.055);
+    --glass-bg-hover: rgba(255, 255, 255, 0.11);
+    --glass-border: rgba(255, 255, 255, 0.13);
+    --glass-border-hi: rgba(255, 255, 255, 0.28);
+    --text: #ffffff;
+    --text-dim: rgba(255, 255, 255, 0.68);
+    --text-mute: rgba(255, 255, 255, 0.42);
+
+    --c-games: #ff2e88;
+    --c-money: #ffd60a;
+    --c-account: #00e5ff;
+    --c-social: #b55cff;
+    --c-fun: #00ff88;
+  }
+
+  html, body { height: 100%; overflow-x: hidden; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+    background: #060214;
+    color: var(--text);
+    min-height: 100vh;
+    padding-bottom: 40px;
+    position: relative;
+    overflow-x: hidden;
+  }
+
+  /* ========= ФОН ========= */
+  .bg-base {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background:
+      radial-gradient(ellipse 80% 55% at 18% 8%, rgba(168, 85, 247, 0.42) 0%, transparent 60%),
+      radial-gradient(ellipse 70% 50% at 86% 12%, rgba(0, 229, 255, 0.28) 0%, transparent 58%),
+      radial-gradient(ellipse 75% 55% at 50% 90%, rgba(255, 46, 136, 0.32) 0%, transparent 62%),
+      radial-gradient(ellipse 50% 40% at 78% 68%, rgba(255, 214, 10, 0.14) 0%, transparent 55%),
+      linear-gradient(165deg, #13062e 0%, #0a031a 48%, #04010c 100%);
+  }
+
+  .orbs {
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+    z-index: 0;
+  }
+  .orb {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(64px);
+    opacity: 0.58;
+    animation: float 22s ease-in-out infinite;
+    will-change: transform;
+  }
+  .orb-1 {
+    width: 320px; height: 320px;
+    background: radial-gradient(circle at 30% 30%, #ff2e88 0%, rgba(255,46,136,0.25) 45%, transparent 72%);
+    top: -90px; left: -90px;
+    animation-duration: 19s;
+  }
+  .orb-2 {
+    width: 290px; height: 290px;
+    background: radial-gradient(circle at 40% 40%, #00e5ff 0%, rgba(0,229,255,0.22) 45%, transparent 72%);
+    top: 26%; right: -100px;
+    animation-duration: 23s;
+    animation-delay: -5s;
+  }
+  .orb-3 {
+    width: 260px; height: 260px;
+    background: radial-gradient(circle at 50% 50%, #ffd60a 0%, rgba(255,214,10,0.2) 45%, transparent 72%);
+    bottom: -80px; left: 18%;
+    animation-duration: 26s;
+    animation-delay: -10s;
+  }
+  .orb-4 {
+    width: 240px; height: 240px;
+    background: radial-gradient(circle at 35% 35%, #b55cff 0%, rgba(181,92,255,0.22) 45%, transparent 72%);
+    top: 52%; left: -75px;
+    animation-duration: 21s;
+    animation-delay: -7s;
+  }
+  .orb-5 {
+    width: 210px; height: 210px;
+    background: radial-gradient(circle at 50% 50%, #00ff88 0%, rgba(0,255,136,0.18) 45%, transparent 72%);
+    bottom: 18%; right: -60px;
+    animation-duration: 25s;
+    animation-delay: -3s;
+  }
+
+  @keyframes float {
+    0%, 100% { transform: translate(0, 0) scale(1); }
+    33% { transform: translate(42px, -34px) scale(1.12); }
+    66% { transform: translate(-32px, 32px) scale(0.93); }
+  }
+
+  /* Синтвейв-сетка на полу */
+  .neon-grid {
+    position: fixed;
+    bottom: -4px;
+    left: -60%;
+    right: -60%;
+    height: 34vh;
+    background-image:
+      linear-gradient(to right, rgba(255, 46, 136, 0.24) 1.5px, transparent 1.5px),
+      linear-gradient(to bottom, rgba(0, 229, 255, 0.22) 1.5px, transparent 1.5px);
+    background-size: 44px 44px;
+    transform: perspective(260px) rotateX(68deg);
+    transform-origin: bottom center;
+    mask-image: linear-gradient(to top, rgba(0, 0, 0, 0.85) 5%, transparent 92%);
+    -webkit-mask-image: linear-gradient(to top, rgba(0, 0, 0, 0.85) 5%, transparent 92%);
+    animation: gridScroll 7s linear infinite;
+    pointer-events: none;
+    z-index: 0;
+  }
+  @keyframes gridScroll {
+    0% { background-position: 0 0; }
+    100% { background-position: 0 44px; }
+  }
+
+  .noise {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    opacity: 0.045;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  /* ========= КОНТЕЙНЕР ========= */
+  .container {
+    position: relative;
+    z-index: 1;
+    max-width: 540px;
+    margin: 0 auto;
+    padding: 16px 14px;
+  }
+
+  /* ========= HEADER ========= */
+  .header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 15px 16px;
+    background: linear-gradient(135deg, rgba(255,255,255,0.09), rgba(255,255,255,0.03));
+    border: 1px solid var(--glass-border);
+    border-radius: 24px;
+    backdrop-filter: blur(32px) saturate(190%);
+    -webkit-backdrop-filter: blur(32px) saturate(190%);
+    margin-bottom: 14px;
+    position: relative;
+    overflow: hidden;
+    box-shadow:
+      0 12px 36px rgba(0, 0, 0, 0.45),
+      0 0 24px rgba(168, 85, 247, 0.14),
+      inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  }
+  .header::before {
+    content: '';
+    position: absolute;
+    top: 0; left: -100%; right: 0; height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.6), transparent);
+    animation: headerShine 6s ease-in-out infinite;
+  }
+  @keyframes headerShine {
+    0%, 60% { left: -100%; }
+    100% { left: 100%; }
+  }
+
+  .avatar {
+    width: 54px;
+    height: 54px;
+    border-radius: 17px;
+    padding: 2px;
+    background: linear-gradient(135deg, #ff2e88, #00e5ff, #ffd60a, #ff2e88);
+    background-size: 300% 300%;
+    animation: borderFlow 5s ease infinite;
+    flex-shrink: 0;
+    box-shadow:
+      0 0 26px rgba(255, 46, 136, 0.5),
+      0 0 42px rgba(0, 229, 255, 0.25);
+    position: relative;
+  }
+  .avatar-inner {
+    width: 100%;
+    height: 100%;
+    border-radius: 15px;
+    background: radial-gradient(circle at 30% 25%, #240b4c 0%, #0e0420 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    box-shadow: inset 0 1px 1px rgba(255,255,255,0.25);
+  }
+  @keyframes borderFlow {
+    0%, 100% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+  }
+
+  .header-info { flex: 1; min-width: 0; }
+  .header-title {
+    font-size: 18px;
+    font-weight: 900;
+    letter-spacing: -0.3px;
+    background: linear-gradient(135deg, #fff 0%, #ff9ed2 35%, #7ee8ff 70%, #ffe066 100%);
+    background-size: 220% auto;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    animation: textFlow 6s ease infinite;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .header-sub {
+    font-size: 12px;
+    color: var(--text-dim);
+    margin-top: 3px;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  @keyframes textFlow {
+    0%, 100% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+  }
+
+  /* ========= SEARCH ========= */
+  .search-wrap {
+    position: relative;
+    margin-bottom: 14px;
+  }
+  .search-input {
+    width: 100%;
+    padding: 14px 16px 14px 46px;
+    background: linear-gradient(135deg, rgba(255,255,255,0.07), rgba(255,255,255,0.025));
+    border: 1px solid var(--glass-border);
+    border-radius: 18px;
+    color: var(--text);
+    font-size: 15px;
+    outline: none;
+    backdrop-filter: blur(22px) saturate(180%);
+    -webkit-backdrop-filter: blur(22px) saturate(180%);
+    transition: all 0.25s;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 4px 18px rgba(0, 0, 0, 0.25);
+  }
+  .search-input:focus {
+    border-color: var(--glass-border-hi);
+    background: var(--glass-bg-hover);
+    box-shadow:
+      0 0 0 3px rgba(255, 46, 136, 0.22),
+      0 4px 20px rgba(0, 0, 0, 0.35),
+      inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  }
+  .search-input::placeholder { color: var(--text-mute); }
+  .search-icon {
+    position: absolute;
+    left: 15px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 18px;
+    height: 18px;
+    color: var(--text-dim);
+    pointer-events: none;
+  }
+
+  /* ========= COMMAND CARDS ========= */
+  .grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  @media (min-width: 500px) {
+    .grid { grid-template-columns: 1fr 1fr; }
+  }
+
+  .cmd-card {
+    background: linear-gradient(135deg, rgba(255,255,255,0.075) 0%, rgba(255,255,255,0.022) 100%);
+    border: 1px solid var(--glass-border);
+    border-radius: 20px;
+    padding: 12px 14px;
+    backdrop-filter: blur(26px) saturate(190%);
+    -webkit-backdrop-filter: blur(26px) saturate(190%);
+    cursor: pointer;
+    transition: all 0.22s cubic-bezier(0.4, 0, 0.2, 1);
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    box-shadow:
+      0 6px 24px rgba(0, 0, 0, 0.35),
+      inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  }
+  .cmd-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(115deg, transparent 25%, rgba(255,255,255,0.09) 48%, transparent 70%);
+    transform: translateX(-100%);
+    transition: transform 0.6s ease;
+    pointer-events: none;
+  }
+  .cmd-card:active {
+    transform: scale(0.97);
+    background: var(--glass-bg-hover);
+    border-color: var(--glass-border-hi);
+    box-shadow:
+      0 8px 30px rgba(0, 0, 0, 0.45),
+      inset 0 1px 0 rgba(255, 255, 255, 0.24);
+  }
+  .cmd-card:active::before {
+    transform: translateX(100%);
+  }
+
+  /* ========= ПЕРЕЛИВАЮЩАЯСЯ ИКОНКА ========= */
+  .cmd-icon {
+    width: 46px;
+    height: 46px;
+    border-radius: 14px;
+    flex-shrink: 0;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2px;
+    box-shadow:
+      0 4px 16px rgba(0, 0, 0, 0.4),
+      0 0 14px rgba(255, 255, 255, 0.08);
+  }
+
+  /* Вращающийся радужный конус */
+  .cmd-icon::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: conic-gradient(
+      from 0deg,
+      #ff2e88,
+      #ffd60a,
+      #00ff88,
+      #00e5ff,
+      #b55cff,
+      #ff2e88
+    );
+    animation: spinAura 4s linear infinite;
+    z-index: 0;
+  }
+
+  /* Внутреннее стекло + бегущий блик */
+  .cmd-icon::after {
+    content: '';
+    position: absolute;
+    inset: 2px;
+    border-radius: 12px;
+    background:
+      linear-gradient(
+        115deg,
+        transparent 20%,
+        rgba(255, 255, 255, 0.42) 46%,
+        rgba(0, 229, 255, 0.3) 54%,
+        transparent 78%
+      ),
+      linear-gradient(145deg, rgba(26, 10, 56, 0.86), rgba(10, 4, 26, 0.92));
+    background-size: 260% 100%, 100% 100%;
+    animation: iconShine 3.2s ease-in-out infinite;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25);
+    z-index: 1;
+  }
+
+  .cmd-emoji {
+    position: relative;
+    z-index: 2;
+    font-size: 23px;
+    line-height: 1;
+    display: block;
+    animation: emojiIridescent 4s linear infinite;
+    will-change: filter, transform;
+  }
+
+  @keyframes spinAura {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+  }
+
+  @keyframes iconShine {
+    0% { background-position: 180% 0, 0 0; }
+    55% { background-position: -80% 0, 0 0; }
+    100% { background-position: -80% 0, 0 0; }
+  }
+
+  @keyframes emojiIridescent {
+    0% {
+      filter: hue-rotate(0deg) saturate(1.35) drop-shadow(0 0 6px rgba(255,255,255,0.55));
+      transform: scale(1) rotate(0deg);
+    }
+    50% {
+      filter: hue-rotate(180deg) saturate(1.7) drop-shadow(0 0 11px rgba(0,229,255,0.85));
+      transform: scale(1.1) rotate(3deg);
+    }
+    100% {
+      filter: hue-rotate(360deg) saturate(1.35) drop-shadow(0 0 6px rgba(255,255,255,0.55));
+      transform: scale(1) rotate(0deg);
+    }
+  }
+
+  .cmd-body { flex: 1; min-width: 0; }
+  .cmd-name {
+    font-size: 15px;
+    font-weight: 900;
+    font-family: "SF Mono", Menlo, Consolas, monospace;
+    letter-spacing: -0.2px;
+    margin-bottom: 3px;
+    background: linear-gradient(135deg, #ffffff 0%, #b8dcff 52%, #ffb8e2 100%);
+    background-size: 200% auto;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    animation: textFlow 7s ease infinite;
+  }
+  .cmd-desc {
+    font-size: 12.2px;
+    color: var(--text-dim);
+    line-height: 1.35;
+  }
+
+  /* Неоновая полоска слева по категории */
+  .cmd-card::after {
+    content: '';
+    position: absolute;
+    left: 0; top: 22%; bottom: 22%;
+    width: 3px;
+    border-radius: 0 3px 3px 0;
+  }
+  .cmd-card[data-cat="games"]::after   { background: var(--c-games);   box-shadow: 0 0 12px var(--c-games); }
+  .cmd-card[data-cat="money"]::after   { background: var(--c-money);   box-shadow: 0 0 12px var(--c-money); }
+  .cmd-card[data-cat="account"]::after { background: var(--c-account); box-shadow: 0 0 12px var(--c-account); }
+  .cmd-card[data-cat="social"]::after  { background: var(--c-social);  box-shadow: 0 0 12px var(--c-social); }
+  .cmd-card[data-cat="fun"]::after     { background: var(--c-fun);     box-shadow: 0 0 12px var(--c-fun); }
+
+  /* ========= EMPTY STATE ========= */
+  .empty {
+    text-align: center;
+    padding: 60px 20px;
+    color: var(--text-dim);
+  }
+  .empty-emoji {
+    width: 68px;
+    height: 68px;
+    margin: 0 auto 16px;
+    border-radius: 22px;
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 32px;
+    opacity: 0.75;
+  }
+  .empty-text { font-size: 15px; font-weight: 700; }
+  .empty-sub { font-size: 13px; margin-top: 6px; opacity: 0.7; }
+
+  /* ========= TOAST ========= */
+  .toast {
+    position: fixed;
+    bottom: 26px;
+    left: 50%;
+    transform: translateX(-50%) translateY(200px);
+    background: linear-gradient(135deg, rgba(255, 46, 136, 0.92), rgba(0, 229, 255, 0.92));
+    color: #fff;
+    padding: 13px 20px;
+    border-radius: 16px;
+    font-weight: 800;
+    font-size: 14px;
+    box-shadow:
+      0 12px 40px rgba(255, 46, 136, 0.5),
+      inset 0 1px 0 rgba(255, 255, 255, 0.45);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+    z-index: 1000;
+    pointer-events: none;
+    max-width: 86%;
+    text-align: center;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+  }
+  .toast.show {
+    transform: translateX(-50%) translateY(0);
+  }
+  .toast svg {
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+  }
+
+  /* ========= STATS ROW ========= */
+  .stats-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .stat-mini {
+    background: linear-gradient(145deg, rgba(255,255,255,0.075), rgba(255,255,255,0.02));
+    border: 1px solid var(--glass-border);
+    border-radius: 18px;
+    padding: 13px 8px;
+    text-align: center;
+    backdrop-filter: blur(22px) saturate(180%);
+    -webkit-backdrop-filter: blur(22px) saturate(180%);
+    box-shadow:
+      0 6px 20px rgba(0, 0, 0, 0.32),
+      inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  }
+  .stat-mini-value {
+    font-size: 20px;
+    font-weight: 900;
+    background: linear-gradient(135deg, #fff 0%, #8ee8ff 50%, #ff9ed2 100%);
+    background-size: 200% auto;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    animation: textFlow 5s ease infinite;
+  }
+  .stat-mini-label {
+    font-size: 11px;
+    color: var(--text-mute);
+    margin-top: 3px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+  }
+</style>
+</head>
+<body>
+
+<!-- ФОН -->
+<div class="bg-base"></div>
+<div class="orbs">
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <div class="orb orb-3"></div>
+  <div class="orb orb-4"></div>
+  <div class="orb orb-5"></div>
+</div>
+<div class="neon-grid"></div>
+<div class="noise"></div>
+
+<div class="container">
+  <!-- HEADER -->
+  <div class="header">
+    <div class="avatar">
+      <div class="avatar-inner">
+        <svg viewBox="0 0 64 64" width="42" height="42" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="bodyGrad" x1="8" y1="10" x2="56" y2="56" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#ff2e88"/>
+              <stop offset="50%" stop-color="#b55cff"/>
+              <stop offset="100%" stop-color="#00e5ff"/>
+            </linearGradient>
+            <linearGradient id="reelGrad" x1="0" y1="16" x2="0" y2="44" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#ffffff"/>
+              <stop offset="100%" stop-color="#dbe4ff"/>
+            </linearGradient>
+            <linearGradient id="sevenGrad" x1="0" y1="20" x2="0" y2="40" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#ff3b7f"/>
+              <stop offset="100%" stop-color="#ff9800"/>
+            </linearGradient>
+            <filter id="neonGlow" x="-30%" y="-30%" width="160%" height="160%">
+              <feGaussianBlur stdDeviation="2.5" result="blur"/>
+              <feMerge>
+                <feMergeNode in="blur"/>
+                <feMergeNode in="SourceGraphic"/>
+              </feMerge>
+            </filter>
+          </defs>
+          <rect x="8" y="10" width="42" height="44" rx="10" fill="#160830" stroke="url(#bodyGrad)" stroke-width="2.8" filter="url(#neonGlow)"/>
+          <rect x="13" y="14" width="32" height="6" rx="3" fill="#250e4d"/>
+          <circle cx="18" cy="17" r="1.8" fill="#ffd60a"/>
+          <circle cx="25" cy="17" r="1.8" fill="#ff2e88"/>
+          <circle cx="32" cy="17" r="1.8" fill="#00e5ff"/>
+          <circle cx="39" cy="17" r="1.8" fill="#00ff88"/>
+          <rect x="13" y="23" width="10" height="21" rx="3.5" fill="url(#reelGrad)"/>
+          <rect x="24" y="23" width="10" height="21" rx="3.5" fill="url(#reelGrad)"/>
+          <rect x="35" y="23" width="10" height="21" rx="3.5" fill="url(#reelGrad)"/>
+          <path d="M15.2 29.5h5.2l-2.8 8.2h-2.3l1.8-5.6h-1.9v-2.6z" fill="url(#sevenGrad)"/>
+          <path d="M26.2 29.5h5.2l-2.8 8.2h-2.3l1.8-5.6h-1.9v-2.6z" fill="url(#sevenGrad)"/>
+          <path d="M37.2 29.5h5.2l-2.8 8.2h-2.3l1.8-5.6h-1.9v-2.6z" fill="url(#sevenGrad)"/>
+          <path d="M50 24c4 1 5 6 4 11" stroke="#ffd60a" stroke-width="2.6" stroke-linecap="round" filter="url(#neonGlow)"/>
+          <circle cx="54.5" cy="36" r="3.2" fill="#ff2e88" stroke="#fff" stroke-width="1.2"/>
+        </svg>
+      </div>
+    </div>
+    <div class="header-info">
+      <div class="header-title" id="userName">@CoolFirstGamingBot</div>
+      <div class="header-sub">
+        <span>Каталог команд</span>
+        <span>•</span>
+        <span>тапни, чтобы скопировать</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- MINI STATS -->
+  <div class="stats-row">
+    <div class="stat-mini">
+      <div class="stat-mini-value" id="totalCmds">0</div>
+      <div class="stat-mini-label">Команд</div>
+    </div>
+    <div class="stat-mini">
+      <div class="stat-mini-value" id="totalCats">5</div>
+      <div class="stat-mini-label">Стилей</div>
+    </div>
+    <div class="stat-mini">
+      <div class="stat-mini-value">∞</div>
+      <div class="stat-mini-label">Фана</div>
+    </div>
+  </div>
+
+  <!-- SEARCH -->
+  <div class="search-wrap">
+    <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="11" cy="11" r="7"/>
+      <path d="M20 20l-3.5-3.5"/>
+    </svg>
+    <input type="text" class="search-input" id="searchInput" placeholder="Найти команду..." autocomplete="off">
+  </div>
+
+  <!-- COMMANDS -->
+  <div class="grid" id="commands"></div>
+  <div class="empty" id="empty" style="display:none;">
+    <div class="empty-emoji">🔍</div>
+    <div class="empty-text">Ничего не найдено</div>
+    <div class="empty-sub">Попробуй другой запрос</div>
+  </div>
+</div>
+
+<div class="toast" id="toast">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="9" y="9" width="11" height="11" rx="2"/>
+    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+  </svg>
+  <span id="toastText">Скопировано</span>
+</div>
+
+<script>
+// ==================== TELEGRAM INIT ====================
+const tg = window.Telegram?.WebApp;
+if (tg) {
+  tg.ready();
+  tg.expand();
+  tg.setHeaderColor?.('#090316');
+  tg.setBackgroundColor?.('#060214');
+}
+
+// ==================== КОМАНДЫ (без админ-команд, без категорий) ====================
+const COMMANDS = [
+  // ===== ОСНОВНЫЕ =====
+  { cmd: '/start',        emoji: '🚀', desc: 'Запустить мега-казино',        cat: 'account' },
+  { cmd: '/menu',         emoji: '🧭', desc: 'Главное меню',                 cat: 'account' },
+  { cmd: '/help',         emoji: '❓', desc: 'Помощь и все правила',         cat: 'account' },
+  { cmd: '/about',        emoji: 'ℹ️', desc: 'О боте и возможностях',        cat: 'account' },
+  { cmd: '/app',          emoji: '✨', desc: 'Открыть это приложение',       cat: 'account' },
+  { cmd: '/keyboard',     emoji: '⌨️', desc: 'Показать нижние кнопки',       cat: 'account' },
+  { cmd: '/hidekeyboard', emoji: '🙈', desc: 'Скрыть нижние кнопки',         cat: 'account' },
+
+  // ===== ИГРЫ =====
+  { cmd: '/game_slots',   emoji: '🎰', desc: 'Слоты — 777 = джекпот!',       cat: 'games' },
+  { cmd: '/game_dice',    emoji: '🎲', desc: 'Кубик больше/меньше x1.9',      cat: 'games' },
+  { cmd: '/game_coin',    emoji: '🪙', desc: 'Монетка орёл/решка x1.9',       cat: 'games' },
+  { cmd: '/game_roulette',emoji: '🎡', desc: 'Рулетка 0-36, до x36',         cat: 'games' },
+  { cmd: '/game_guess',   emoji: '🔢', desc: 'Угадай число 1-10, x9',         cat: 'games' },
+  { cmd: '/bosses',       emoji: '👹', desc: 'Боссы с уникальными наградами', cat: 'games' },
+
+  // ===== ДЕНЬГИ =====
+  { cmd: '/balance',      emoji: '💰', desc: 'Баланс и кошелёк',              cat: 'money' },
+  { cmd: '/daily',        emoji: '🎁', desc: 'Ежедневный бонус +500',         cat: 'money' },
+  { cmd: '/jackpot',      emoji: '💎', desc: 'Текущий банк джекпота',         cat: 'money' },
+  { cmd: '/charity',      emoji: '🥺', desc: 'Попросить милостыню',           cat: 'money' },
+  { cmd: '/bet 1234',     emoji: '✏️', desc: 'Своя ставка (до 1 000 000)',    cat: 'money' },
+  { cmd: '/resetbet',     emoji: '🔄', desc: 'Сбросить свою ставку',          cat: 'money' },
+  { cmd: '/pay @user 500',emoji: '💸', desc: 'Перевод монет игроку',          cat: 'money' },
+
+  // ===== АККАУНТ =====
+  { cmd: '/profile',      emoji: '👑', desc: 'Мой профиль и титул',           cat: 'account' },
+  { cmd: '/stats',        emoji: '📊', desc: 'Подробная статистика',           cat: 'account' },
+  { cmd: '/collection',   emoji: '🎨', desc: 'Коллекция косметики',            cat: 'account' },
+  { cmd: '/achievements', emoji: '🏅', desc: 'Мои достижения',                 cat: 'account' },
+  { cmd: '/quests',       emoji: '📜', desc: 'Ежедневные квесты',              cat: 'account' },
+  { cmd: '/id',           emoji: '🪪', desc: 'Узнать свой Telegram ID',        cat: 'account' },
+  { cmd: '/shop',         emoji: '🛍️', desc: 'Магазин косметики и фото',      cat: 'account' },
+  { cmd: '/pets',         emoji: '🐾', desc: 'Питомцы и 4 слота эффектов',    cat: 'account' },
+  { cmd: '/privacy',      emoji: '🔒', desc: 'Политика конфиденциальности',   cat: 'account' },
+  { cmd: '/terms',        emoji: '📘', desc: 'Пользовательское соглашение',   cat: 'account' },
+
+  // ===== ОБЩЕНИЕ =====
+  { cmd: '/ref',          emoji: '🤝', desc: 'Рефералы (+2500 за друга)',     cat: 'social' },
+  { cmd: '/top',          emoji: '🏆', desc: 'Топ-10 богачей',                cat: 'social' },
+  { cmd: '/top_win',      emoji: '💎', desc: 'Топ по крупнейшему выигрышу',   cat: 'social' },
+  { cmd: '/top_games',    emoji: '🎮', desc: 'Топ по сыгранным играм',        cat: 'social' },
+  { cmd: '/clan',         emoji: '🛡️', desc: 'Мой клан и банк',               cat: 'social' },
+  { cmd: '/clan_create X',emoji: '🏗️', desc: 'Создать клан (1000 🪙)',        cat: 'social' },
+  { cmd: '/clan_join X',  emoji: '🚪', desc: 'Вступить в клан',               cat: 'social' },
+  { cmd: '/clan_leave',   emoji: '🚶', desc: 'Покинуть клан',                 cat: 'social' },
+  { cmd: '/clan_donate X',emoji: '🏦', desc: 'Пополнить банк клана',          cat: 'social' },
+  { cmd: '/clan_top',     emoji: '🏰', desc: 'Топ кланов',                    cat: 'social' },
+  { cmd: '/duel @u 500',  emoji: '⚔️', desc: 'Вызвать игрока на дуэль',       cat: 'social' },
+  { cmd: '/whois @user',  emoji: '🕵️', desc: 'Инфо об игроке',                cat: 'social' },
+
+  // ===== РАЗВЛЕЧЕНИЯ =====
+  { cmd: '/8ball вопрос', emoji: '🎱', desc: 'Магический шар 8-ball',         cat: 'fun' },
+  { cmd: '/roll',         emoji: '🎲', desc: 'Бросок 1-100 с вердиктом',      cat: 'fun' },
+  { cmd: '/coinflip',     emoji: '🪙', desc: 'Подбросить монетку',            cat: 'fun' },
+  { cmd: '/fact',         emoji: '💡', desc: 'Факт про азарт и казино',       cat: 'fun' },
+  { cmd: '/joke',         emoji: '😂', desc: 'Анекдот про казино',            cat: 'fun' },
+  { cmd: '/ping',         emoji: '🏓', desc: 'Проверить скорость бота',       cat: 'fun' },
+];
+
+// ==================== HELPERS ====================
+function haptic(type = 'light') {
+  if (tg?.HapticFeedback) {
+    if (type === 'success') tg.HapticFeedback.notificationOccurred('success');
+    else if (type === 'error') tg.HapticFeedback.notificationOccurred('error');
+    else if (type === 'warning') tg.HapticFeedback.notificationOccurred('warning');
+    else tg.HapticFeedback.impactOccurred(type);
+  }
+}
+
+function toast(text) {
+  const el = document.getElementById('toast');
+  document.getElementById('toastText').textContent = text;
+  el.classList.add('show');
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(() => el.classList.remove('show'), 2100);
+}
+
+function fireConfetti(category = 'all') {
+  if (typeof confetti === 'undefined') return;
+
+  const palettes = {
+    games:   ['#ff2e88', '#ff66b8', '#ffd60a', '#ffffff'],
+    money:   ['#ffd60a', '#ffaa00', '#fff0a0', '#ffffff'],
+    account: ['#00e5ff', '#00b0cc', '#a0f5ff', '#ffffff'],
+    social:  ['#b55cff', '#d09bff', '#e8c8ff', '#ffffff'],
+    fun:     ['#00ff88', '#00cc66', '#a0ffcc', '#ffffff'],
+    all:     ['#ff2e88', '#00e5ff', '#ffd60a', '#b55cff', '#00ff88'],
+  };
+  const colors = palettes[category] || palettes.all;
+
+  confetti({
+    particleCount: 85,
+    spread: 72,
+    startVelocity: 46,
+    origin: { x: 0.5, y: 0.6 },
+    colors,
+    scalar: 1.1,
+    ticks: 180,
+    gravity: 0.9,
+  });
+
+  setTimeout(() => {
+    confetti({
+      particleCount: 40, angle: 60, spread: 55,
+      origin: { x: 0.12, y: 0.72 }, colors, scalar: 0.9, ticks: 150,
+    });
+    confetti({
+      particleCount: 40, angle: 120, spread: 55,
+      origin: { x: 0.88, y: 0.72 }, colors, scalar: 0.9, ticks: 150,
+    });
+  }, 140);
+
+  setTimeout(() => {
+    confetti({
+      particleCount: 28, spread: 100, startVelocity: 30,
+      origin: { x: 0.5, y: 0.3 }, colors,
+      shapes: ['star', 'circle'], scalar: 1.3, ticks: 200,
+    });
+  }, 280);
+}
+
+async function copyText(text) {
+  try {
+    await navigator.clipboard.writeText(text);
+    return true;
+  } catch (e) {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try {
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      return true;
+    } catch (e2) {
+      document.body.removeChild(ta);
+      return false;
+    }
+  }
+}
+
+// ==================== RENDER COMMANDS ====================
+let currentQuery = '';
+
+function renderCommands() {
+  const grid = document.getElementById('commands');
+  const empty = document.getElementById('empty');
+
+  const filtered = COMMANDS.filter(c => {
+    if (currentQuery) {
+      const q = currentQuery.toLowerCase();
+      if (!c.cmd.toLowerCase().includes(q) && !c.desc.toLowerCase().includes(q)) return false;
+    }
+    return true;
+  });
+
+  grid.innerHTML = '';
+  if (filtered.length === 0) {
+    empty.style.display = 'block';
+    return;
+  }
+  empty.style.display = 'none';
+
+  filtered.forEach((c, idx) => {
+    const card = document.createElement('div');
+    card.className = 'cmd-card';
+    card.dataset.cat = c.cat;
+    // Небольшая задержка анимации, чтобы иконки переливались вразнобой
+    card.style.animationDelay = `${(idx % 12) * 0.08}s`;
+
+    const iconBox = document.createElement('div');
+    iconBox.className = 'cmd-icon';
+
+    const emojiSpan = document.createElement('span');
+    emojiSpan.className = 'cmd-emoji';
+    emojiSpan.textContent = c.emoji;
+    emojiSpan.style.animationDelay = `${-(idx % 10) * 0.4}s`;
+    iconBox.appendChild(emojiSpan);
+
+    const body = document.createElement('div');
+    body.className = 'cmd-body';
+
+    const name = document.createElement('div');
+    name.className = 'cmd-name';
+    name.textContent = c.cmd;
+
+    const desc = document.createElement('div');
+    desc.className = 'cmd-desc';
+    desc.textContent = c.desc;
+
+    body.appendChild(name);
+    body.appendChild(desc);
+    card.appendChild(iconBox);
+    card.appendChild(body);
+
+    card.addEventListener('click', async () => {
+      haptic('medium');
+      const ok = await copyText(c.cmd);
+      if (ok) {
+        fireConfetti(c.cat);
+        toast(`${c.cmd} — скопировано!`);
+        haptic('success');
+      } else {
+        toast('Не удалось скопировать');
+        haptic('error');
+      }
+    });
+
+    grid.appendChild(card);
+  });
+}
+
+// ==================== SEARCH ====================
+const searchInput = document.getElementById('searchInput');
+searchInput.addEventListener('input', (e) => {
+  currentQuery = e.target.value.trim();
+  renderCommands();
+});
+
+// ==================== STATS ====================
+document.getElementById('totalCmds').textContent = COMMANDS.length;
+
+// ==================== INIT ====================
+renderCommands();
+</script>
+</body>
+</html>
